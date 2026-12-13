@@ -1,0 +1,22 @@
+{
+  "id": "h01-word-feet",
+  "group": "words",
+  "input": {
+    "text": "4 feet"
+  },
+  "output": "metres",
+  "reference": {
+    "kind": "point",
+    "value": 1.2192,
+    "tolerance_pct": 0.1
+  },
+  "source": {
+    "title": "International yard and pound agreement (1959) and SI definitions",
+    "url": "https://en.wikipedia.org/wiki/International_yard_and_pound",
+    "locator": "definitions"
+  },
+  "added_by": "seed",
+  "reviewed": true,
+  "reviewed_by": "human",
+  "review_note": "seed case, checked by hand"
+}

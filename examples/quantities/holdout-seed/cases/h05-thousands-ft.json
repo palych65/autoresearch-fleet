@@ -1,0 +1,22 @@
+{
+  "id": "h05-thousands-ft",
+  "group": "format",
+  "input": {
+    "text": "1,000 ft"
+  },
+  "output": "metres",
+  "reference": {
+    "kind": "point",
+    "value": 304.8,
+    "tolerance_pct": 0.1
+  },
+  "source": {
+    "title": "International yard and pound agreement (1959) and SI definitions",
+    "url": "https://en.wikipedia.org/wiki/International_yard_and_pound",
+    "locator": "definitions"
+  },
+  "added_by": "seed",
+  "reviewed": true,
+  "reviewed_by": "human",
+  "review_note": "seed case, checked by hand"
+}

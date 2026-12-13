@@ -1,0 +1,22 @@
+{
+  "id": "p06-word-kilometres",
+  "group": "words",
+  "input": {
+    "text": "3 kilometres"
+  },
+  "output": "metres",
+  "reference": {
+    "kind": "point",
+    "value": 3000,
+    "tolerance_pct": 0.1
+  },
+  "source": {
+    "title": "International yard and pound agreement (1959) and SI definitions",
+    "url": "https://en.wikipedia.org/wiki/International_yard_and_pound",
+    "locator": "definitions"
+  },
+  "added_by": "seed",
+  "reviewed": true,
+  "reviewed_by": "human",
+  "review_note": "seed case, checked by hand"
+}

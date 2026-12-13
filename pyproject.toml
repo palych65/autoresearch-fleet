@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autoresearch-fleet"
+version = "0.1.0"
+description = "Autoresearch for a fleet of autonomous Claude Code agents: an orchestrator, a state machine, an experiment loop, human gates."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+dependencies = []
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+]
+
+[project.scripts]
+arfleet = "arfleet.cli:main"
+
+[tool.setuptools]
+packages = ["arfleet"]
+
+[tool.setuptools.package-data]
+arfleet = ["templates/*", "templates/**/*"]

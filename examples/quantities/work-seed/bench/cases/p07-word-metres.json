@@ -1,0 +1,22 @@
+{
+  "id": "p07-word-metres",
+  "group": "words",
+  "input": {
+    "text": "7 metres"
+  },
+  "output": "metres",
+  "reference": {
+    "kind": "point",
+    "value": 7,
+    "tolerance_pct": 0.1
+  },
+  "source": {
+    "title": "International yard and pound agreement (1959) and SI definitions",
+    "url": "https://en.wikipedia.org/wiki/International_yard_and_pound",
+    "locator": "definitions"
+  },
+  "added_by": "seed",
+  "reviewed": true,
+  "reviewed_by": "human",
+  "review_note": "seed case, checked by hand"
+}

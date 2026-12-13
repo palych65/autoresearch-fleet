@@ -1,0 +1,233 @@
+{
+  "name": "my-fleet",
+  "_note": "A starting fleet.json. Fill in the target (a local git repository at target/, or target.remote as owner/repo), the commands the fleet may run (argv lists, no shell), the metrics and guards built on them, then enable agents one at a time and walk each up the trust ladder (docs/TRUST-LADDER.md). Keep the enabled agents' daily caps adding up to fleet.max_runs_per_day.",
+  "private_home": "~/.arfleet/my-fleet",
+  "claude": {
+    "bin": null,
+    "expected_version": null,
+    "token_file": "secrets/claude.env",
+    "token_delivery": "fd"
+  },
+  "fleet": {
+    "max_parallel": 1,
+    "max_runs_per_day": 24,
+    "weekly_budget_usd": 0,
+    "max_account_utilization": 0.75,
+    "max_review_rounds": 3,
+    "stuck_tries": 3,
+    "human_change_pct": 25,
+    "human_change_abs": 0.01
+  },
+  "orchestrator_powers": {
+    "set_goals": true,
+    "approve_ready": false,
+    "merge_when_ci_passes": false
+  },
+  "experiment": {
+    "iterations_per_run": 6,
+    "budget": 20,
+    "plateau_after": 5,
+    "max_plateaus": 2
+  },
+  "target": {
+    "path": "target",
+    "main": "main",
+    "remote": null,
+    "branch_prefix": "fleet/",
+    "forbidden_paths": [
+      "^bench/",
+      "^\\.github/",
+      "(^|/)__pycache__/"
+    ],
+    "locked_files": [
+      "pyproject.toml",
+      "setup.py",
+      "requirements.txt"
+    ],
+    "known_hosts": [
+      "github.com"
+    ]
+  },
+  "sandbox": "auto",
+  "commands": {
+    "unit_tests": {
+      "argv": [
+        "{python}",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-q"
+      ],
+      "timeout": 600
+    },
+    "my_metric": {
+      "argv": [
+        "{python}",
+        "scripts/metric.py",
+        "{work}/bench/cases"
+      ],
+      "parse": "last_number",
+      "timeout": 600
+    },
+    "my_metric_holdout": {
+      "argv": [
+        "{python}",
+        "scripts/metric.py",
+        "{holdout}/cases"
+      ],
+      "parse": "last_number",
+      "timeout": 600
+    }
+  },
+  "metrics": {
+    "my_metric": {
+      "command": "my_metric",
+      "holdout_command": "my_metric_holdout",
+      "direction": "higher",
+      "about": "what the number means, in one line"
+    }
+  },
+  "guards": {
+    "tests": {
+      "command": "unit_tests"
+    }
+  },
+  "bench": {},
+  "checks": [
+    "branch",
+    "paths",
+    "secrets",
+    "guard",
+    "domains",
+    "house_style"
+  ],
+  "research": {
+    "literature": {
+      "days": [
+        1,
+        4
+      ],
+      "queries": [],
+      "per_query": 8,
+      "papers_per_run": 6
+    },
+    "market": {
+      "days": [
+        2,
+        5
+      ],
+      "competitors_per_run": 1
+    }
+  },
+  "report": {
+    "to": "you@example.com",
+    "every_hours": 24,
+    "at": "18:00",
+    "smtp": {
+      "host": "smtp.example.com",
+      "port": 587,
+      "from": "fleet@example.com"
+    }
+  },
+  "agents": {
+    "orchestrator": {
+      "enabled": false,
+      "role": "orchestrator",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "max_run_minutes": 45,
+      "max_runs_per_day": 6,
+      "plan_weekday": 1,
+      "schedule": {
+        "wake_minutes": 60,
+        "from": "07:00",
+        "to": "22:30"
+      }
+    },
+    "engineer": {
+      "enabled": false,
+      "role": "engineer",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "max_run_minutes": 60,
+      "max_runs_per_day": 18,
+      "schedule": {
+        "wake_minutes": 30,
+        "from": "07:00",
+        "to": "23:30"
+      }
+    },
+    "researcher": {
+      "enabled": false,
+      "role": "researcher",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "max_run_minutes": 45,
+      "max_runs_per_day": 2,
+      "schedule": {
+        "wake_minutes": 60,
+        "from": "08:00",
+        "to": "20:00"
+      }
+    },
+    "spec-writer": {
+      "enabled": false,
+      "role": "spec-writer",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "max_run_minutes": 60,
+      "max_runs_per_day": 4,
+      "schedule": {
+        "wake_minutes": 60,
+        "from": "08:00",
+        "to": "22:00"
+      }
+    },
+    "reviewer": {
+      "enabled": false,
+      "role": "reviewer",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "max_run_minutes": 60,
+      "max_runs_per_day": 6,
+      "schedule": {
+        "wake_minutes": 30,
+        "from": "08:00",
+        "to": "22:00"
+      }
+    },
+    "validator": {
+      "enabled": false,
+      "role": "validator",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "max_run_minutes": 45,
+      "max_runs_per_day": 3,
+      "schedule": {
+        "wake_minutes": 60,
+        "from": "08:00",
+        "to": "20:00",
+        "weekly_weekday": 7,
+        "peer_days": [
+          2,
+          5
+        ]
+      }
+    },
+    "reporter": {
+      "enabled": false,
+      "role": "reporter",
+      "model": "claude-haiku-5-5",
+      "effort": "medium",
+      "max_run_minutes": 15,
+      "max_runs_per_day": 1,
+      "schedule": {
+        "wake_minutes": 60,
+        "from": "17:00",
+        "to": "21:00"
+      }
+    }
+  }
+}
