@@ -52,7 +52,17 @@
       "Write(./work/research/QUEUE.md)",
       "Edit(./work/research/QUEUE.md)",
       "Write(./work/research/market/QUEUE.md)",
-      "Edit(./work/research/market/QUEUE.md)"
+      "Edit(./work/research/market/QUEUE.md)",
+      "Bash(arfleet research questions:*)",
+      "Bash(arfleet research questions)",
+      "Bash(arfleet lab hyp-list:*)",
+      "Bash(arfleet lab hyp-list)",
+      "Bash(arfleet lab list:*)",
+      "Bash(arfleet lab list)",
+      "Bash(arfleet lab hyp-add:*)",
+      "Bash(arfleet lab hyp-add)",
+      "Write(./work/research/QUESTIONS.md)",
+      "Edit(./work/research/QUESTIONS.md)"
     ],
     "deny": [
       "Read({{PRIVATE_HOME}}/**)",
@@ -193,7 +203,13 @@
       "Bash(systemctl:*)",
       "Bash(crontab:*)",
       "Bash(ssh:*)",
-      "Bash(claude:*)"
+      "Bash(claude:*)",
+      "Write(./work/research/lab/**)",
+      "Edit(./work/research/lab/**)",
+      "Write(./work/research/HYPOTHESES.json)",
+      "Edit(./work/research/HYPOTHESES.json)",
+      "Write(./work/research/HYPOTHESES.md)",
+      "Edit(./work/research/HYPOTHESES.md)"
     ]
   }
 }

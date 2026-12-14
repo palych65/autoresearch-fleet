@@ -18,7 +18,8 @@ code rather than in prompts.
                                    |
    orchestrator  -- goals ledger (units remaining, plateau) -- triage -- sets experiments and specs
         |
-   researcher (literature, competitors, market) -> ideas
+   researcher (papers, competitors, market; standing research questions) -> testable hypotheses
+   spec-writer's lab: a paper's method in a throwaway copy, measured against main -> lab-tested ideas
    spec-writer -> reviewer (another model family) -> engineer (build, or the keep/revert experiment loop)
         -> automatic checks (sandboxed; held-out set) -> validator (benchmark, peers) -> reviewer
         -> READY -> the human (or the orchestrator, if you give it that power) -> merged
@@ -49,7 +50,11 @@ with research, specs, review and validation around the loop, and with someone ac
 - `arfleet/templates/agents/`: seven agents, each an `INSTRUCTIONS.md`, a short `prompt.md` and an allowlist
   (`claude-settings.json`): orchestrator, researcher, spec-writer, reviewer, engineer, validator, reporter.
 - `examples/quantities/`: a small library with a benchmark and a hidden holdout, ready for a two-agent fleet.
+- **The research lab**: every paper card ends in a testable idea and the values it publishes; the modeller tests
+  the idea in a throwaway copy of the target, measured against main on the benchmark, the paper's own numbers and a
+  sample set, before anyone builds it ([docs/RESEARCH-LAB.md](docs/RESEARCH-LAB.md)).
 - `docs/`: [architecture](docs/ARCHITECTURE.md), [the experiment loop](docs/EXPERIMENT-LOOP.md),
+  [the research lab](docs/RESEARCH-LAB.md),
   [the trust ladder](docs/TRUST-LADDER.md), [subscription-token rules](docs/SUBSCRIPTION-TOKEN.md),
   [scheduling](docs/SCHEDULING.md), [writing a domain pack](docs/DOMAIN-PACKS.md),
   [lessons learned](docs/LESSONS-LEARNED.md).

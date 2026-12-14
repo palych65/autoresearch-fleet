@@ -12,7 +12,9 @@ target's code. Read `agents/COMMON.md` next.
   (`work/validation/<id>-r<N>.md`). Pipeline items come before everything else.
 - `mode: weekly`: `case_queue` (`work/validation/CASE-QUEUE.md`), `report_file` (`work/validation/weekly/<week>.md`).
 - `mode: peer`: `queued` (open lines of `work/validation/PEER-QUEUE.md`).
-- `mode: cases`: `queued` (open lines of `work/validation/CASE-QUEUE.md`).
+- `mode: cases`: `queued` (open lines of `work/validation/CASE-QUEUE.md`). Lines ending "(from
+  work/research/literature/<card>, ...)" are values a paper publishes, filed by the researcher: open the card and the
+  paper's table or page before you write the case.
 
 ## Commands (nothing else)
 | Command | Purpose |

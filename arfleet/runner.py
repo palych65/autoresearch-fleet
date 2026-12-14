@@ -287,7 +287,8 @@ def orchestrator_fingerprint(f: Fleet, agent: str) -> str:
              if x["stage"] in ("IDEA", "ERROR", "BLOCKED", "READY", "HUMAN", "DECIDE", "LATER")]
     asks = sorted(x["id"] for x in I.all_items(f) if open_asks(x))
     goals = [(g["id"], g["status"], g.get("plateau")) for g in ledger.summary(f)]
-    blob = json.dumps([items, goals, [n for n in inbox if n not in read], asks], sort_keys=True)
+    from . import lab
+    blob = json.dumps([items, goals, [n for n in inbox if n not in read], asks, len(lab.questions(f))], sort_keys=True)
     return hashlib.sha256(blob.encode()).hexdigest()[:16]
 
 
@@ -323,6 +324,11 @@ def pre_orchestrator(f: Fleet, agent: str, force: bool, pin: str | None, tick_re
         reasons.append("no active goals")
     if any(g.get("plateau") for g in active):
         reasons.append("a goal has plateaued")
+    from . import lab
+    qs = lab.questions(f)
+    qmin = int(f.section("research").get("questions_min", 3))
+    if any(f.role(x) == "researcher" and f.agent(x).get("enabled") for x in f.agents()) and len(qs) < qmin:
+        reasons.append(f"{len(qs)} open research question(s), fewer than {qmin}")
     plan_day = int(f.agent(agent).get("plan_weekday", 1))
     plan_file = f.work / "orchestrator" / "plans" / f"{isoweek()}.md"
     mode = "triage"
@@ -344,7 +350,13 @@ def pre_orchestrator(f: Fleet, agent: str, force: bool, pin: str | None, tick_re
     ctx = {**common_ctx(f, agent), "mode": mode, "why": reasons or ["forced"], "fingerprint": fp,
            "powers": {k: bool(v) for k, v in powers.items()},
            "stages": {k: len(v) for k, v in stages.items()}, "goals": goals, "queues": queues,
-           "ideas": [I.brief(f, x) for x in (stages.get("IDEA") or [])[:15]],
+           "ideas": [{**I.brief(f, x), **({"evidence": x["evidence"]} if x.get("evidence") else {})}
+                     for x in sorted(stages.get("IDEA") or [], key=lambda x: 0 if x.get("evidence") else 1)[:15]],
+           "research": {"questions": qs, "questions_min": qmin,
+                        "questions_max": int(f.section("research").get("questions_max", 8)),
+                        "hypotheses": {s: sum(1 for h in lab.hyps(f) if h["status"] == s)
+                                       for s in ("open", "lab", "supported", "refuted", "inconclusive", "idea")},
+                        "labs": lab.cmd_list(f)[-5:]},
            "errors": [{**I.brief(f, x), "history": x["history"][-4:]} for x in stages.get("ERROR") or []],
            "blocked": [I.brief(f, x) for x in stages.get("BLOCKED") or []],
            "waiting_for_human": [{**I.brief(f, x, False), "reasons": (x.get("park") or {}).get("reasons")}
@@ -380,23 +392,53 @@ def pre_researcher(f: Fleet, agent: str, force: bool, pin: str | None, tick_res:
         return WORK, f"{len(cands)} new paper(s) to screen; up to {n} this run", {
             **common_ctx(f, agent), "mode": "literature", "candidates": cands[:max(3 * n, 15)],
             "candidates_total": len(cands), "cards_this_run": n, "cards_dir": "work/research/literature/"}
+    # between scans: take turns between competitor research and one standing research question
+    from . import lab
     profiles = sorted(research.profiles_dir(f).glob("*.json")) if research.profiles_dir(f).exists() else []
     stale = [p.name for p in profiles if (now() - (parse_iso((load_json(p, {}) or {}).get("checked")) or now())).days > 30]
     mq = queue_lines(f.work / "research" / "market" / "QUEUE.md")
-    if (force or (day in mc.get("days", []) and not slot_done(f, agent, "market"))) and (mq or stale) \
-            and (force or not research.saturated(f, "market") or mq):
-        return WORK, f"market: {len(mq)} competitor(s) queued, {len(stale)} profile(s) over 30 days old", {
-            **common_ctx(f, agent), "mode": "market", "queued": mq[:5], "stale_profiles": stale[:5],
-            "profiles_dir": "work/research/market/profiles/", "competitors_this_run": int(mc.get("competitors_per_run", 1))}
+    market_due = bool(mq or stale) and (not research.saturated(f, "market") or bool(mq))
+    qs = lab.questions(f)
+    a = (rstate(f).get("agents") or {}).get(agent, {})
+    last_at = parse_iso(a.get("last_alt_at"))
+    if not force and last_at and (now() - last_at).total_seconds() < float(cfg.get("between_hours", 3)) * 3600:
+        return IDLE, f"researched {a.get('last_alt')} recently; next turn after {cfg.get('between_hours', 3)} h", {}
+    order = ("question", "market") if a.get("last_alt") == "market" else ("market", "question")
+    for m in order:
+        if m == "market" and market_due:
+            return WORK, f"market: {len(mq)} competitor(s) queued, {len(stale)} profile(s) over 30 days old", {
+                **common_ctx(f, agent), "mode": "market", "queued": mq[:5], "stale_profiles": stale[:5],
+                "profiles_dir": "work/research/market/profiles/",
+                "competitors_this_run": int(mc.get("competitors_per_run", 1))}
+        if m == "question" and qs:
+            q = qs[int(a.get("question_turn", 0)) % len(qs)]
+            since = (now().date().replace(year=now().year - int(cfg.get("lookback_years", 3)))).isoformat()
+            return WORK, f"research question: {q[:80]}", {
+                **common_ctx(f, agent), "mode": "question", "question": q, "papers_since": since,
+                "questions_file": "work/research/QUESTIONS.md", "cards_dir": "work/research/literature/",
+                "cards_this_run": int(lc.get("papers_per_run", 6)),
+                "existing_cards": sorted(p.name for p in (f.work / "research" / "literature").glob("*.md"))[-40:]
+                if (f.work / "research" / "literature").exists() else []}
     sat = [m for m in ("literature", "market") if research.saturated(f, m)]
-    return IDLE, ("nothing to research" + (f" ({', '.join(sat)} saturated)" if sat else "")), {}
+    return IDLE, ("nothing to research" + (f" ({', '.join(sat)} saturated)" if sat else "")
+                  + ("" if qs else "; no open research questions")), {}
 
 
 def pre_spec_writer(f: Fleet, agent: str, force: bool, pin: str | None, tick_res: dict) -> tuple:
+    from . import lab
     items = I.all_items(f)
     it = first(items, ("SPEC",), f, pin)
+    if not it and not pin:
+        # no spec waiting: test a paper's method in the lab (lab.py). An open lab first, then an open hypothesis
+        cur = lab.open_lab(f)
+        hyp = next((h for h in lab.hyps(f) if h["status"] == "open"), None)
+        if cur or hyp:
+            ctx = {**common_ctx(f, agent), "mode": "lab", "lab": cur, "hypothesis": None if cur else hyp,
+                   "lab_dir": "work/research/lab/", "report_sections": list(lab.REPORT_SECTIONS),
+                   "runs_this_cycle": 3}
+            return WORK, (f"lab {cur['lab']} ({cur['runs']} run(s))" if cur else f"start a lab on {hyp['id']}"), ctx
     if not it:
-        return IDLE, "no item at SPEC", {}
+        return IDLE, "no item at SPEC and nothing for the lab", {}
     rv = sorted((f.work / "reviews" / it["id"]).glob("spec-r*.md")) if (f.work / "reviews" / it["id"]).exists() else []
     return WORK, f"spec for {it['id']} (round {it.get('round', 0)})", {
         **common_ctx(f, agent), "mode": "spec", "item": I.brief(f, it),
@@ -539,6 +581,12 @@ def after_run(f: Fleet, agent: str, ctx: dict, res: dict, run_id: str, forced: b
     if f.role(agent) == "researcher" and ctx.get("mode") in ("literature", "market"):
         r = research.record_run(f, run_id, ctx["mode"])
         msgs.append(f"{r['new']} new insight(s)")
+    if f.role(agent) == "researcher" and ctx.get("mode") in ("market", "question") and res["code"] == 0:
+        with State(f) as d:
+            a = d.setdefault("agents", {}).setdefault(agent, {})
+            a["last_alt"], a["last_alt_at"] = ctx["mode"], iso()
+            if ctx["mode"] == "question":
+                a["question_turn"] = int(a.get("question_turn", 0)) + 1
     if res["code"] == 0:
         with State(f) as d:
             a = d.setdefault("agents", {}).setdefault(agent, {})

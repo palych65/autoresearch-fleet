@@ -28,7 +28,10 @@ Paths are relative to the fleet root, where every run starts.
 | `work/goals/GOALS.json` | the goals ledger | arfleet goals and the runner only |
 | `work/inbox/` | the human's notes to the fleet | the human |
 | `work/orchestrator/` | weekly plans (`plans/<week>.md`), run notes, answers, replies, `VALIDATOR-LEADS.md` | the orchestrator |
-| `work/research/QUEUE.md`, `work/research/market/QUEUE.md` | research questions; competitors to profile | the orchestrator adds lines; the researcher ticks them |
+| `work/research/QUEUE.md`, `work/research/market/QUEUE.md` | one-off research asks; competitors to profile | the orchestrator adds lines; the researcher ticks them |
+| `work/research/QUESTIONS.md` | the 3 to 8 standing research questions | the orchestrator |
+| `work/research/HYPOTHESES.json` (and `.md`) | testable ideas from papers, and what the lab found | arfleet lab only |
+| `work/research/lab/<lab>/` | a lab: `files/` (the copy), `POINTS.json`, `REPORT.md`; `PLAN.json`, `runs/`, `results.tsv`, `RESULTS.md` | the spec writer (modeller) writes the first three; the rest arfleet lab only |
 | `work/research/` | answers, paper cards (`literature/`), competitor profiles (`market/profiles/`), ideas | the researcher (`insights.jsonl` and `market/MATRIX.md` through arfleet research only) |
 | `work/specs/<id>/SPEC.md` | the spec of an item | the spec writer |
 | `work/reviews/<id>/spec-r<N>.md`, `code-r<N>.md` | reviews, one file per round | the reviewer |

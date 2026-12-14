@@ -70,6 +70,14 @@ side stages: LATER, DECLINED, DECIDE (the orchestrator decides), HUMAN, BLOCKED,
   that moved more than `fleet.human_change_pct` (and more than `fleet.human_change_abs` in absolute terms) park the
   item for the human.
 
+## Research to evidence
+
+Research questions (the orchestrator's, 3 to 8 open) send the researcher to recent papers; every card ends with a
+testable idea and the values the paper publishes. Ideas become hypotheses; the spec writer, when no spec waits, tests
+one in the lab: a throwaway copy of the files it changes, run against main by a script on the public benchmark, the
+paper's own numbers and a sample set. A supported verdict files an idea with the lab report as evidence, ranked ahead
+of untested ideas; it still goes through the whole pipeline. See [RESEARCH-LAB.md](RESEARCH-LAB.md).
+
 ## Who decides what
 
 | Decision | Who | Where it is enforced |

@@ -174,7 +174,11 @@
       "Bash(systemctl:*)",
       "Bash(crontab:*)",
       "Bash(ssh:*)",
-      "Bash(claude:*)"
+      "Bash(claude:*)",
+      "Write(./work/research/lab/**)",
+      "Edit(./work/research/lab/**)",
+      "Write(./work/research/HYPOTHESES.json)",
+      "Edit(./work/research/HYPOTHESES.json)"
     ]
   }
 }
