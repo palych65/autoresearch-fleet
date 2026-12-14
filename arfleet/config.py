@@ -57,8 +57,14 @@ DEFAULTS = {
     "guards": {},
     "checks": ["branch", "paths", "secrets", "guard", "bench", "domains", "house_style"],
     "research": {"literature": {"days": [1, 4], "queries": [], "per_query": 8, "papers_per_run": 6},
-                 "market": {"days": [2, 5], "competitors_per_run": 1}, "saturation_window": 3,
-                 "saturation_min_new": 2},
+                 "market": {"competitors_per_run": 1}, "saturation_window": 3,
+                 "saturation_min_new": 2,
+                 # standing research questions the orchestrator keeps open in work/research/QUESTIONS.md; between
+                 # literature scans the researcher takes turns between competitors and one question, at most every
+                 # between_hours, searching papers from the last lookback_years
+                 "questions_min": 3, "questions_max": 8, "lookback_years": 3, "between_hours": 3},
+    # the research lab (arfleet/lab.py): samples is a JSON list of {"id", "input", "output"} the lab compares on
+    "lab": {"max_runs": 12, "max_open": 2, "min_report_chars": 600, "samples": None},
     "report": {"to": None, "every_hours": 24, "at": "18:00", "smtp": None},
     "agents": {},
 }

@@ -1,0 +1,86 @@
+[
+ {
+  "id": "s01",
+  "input": {
+   "text": "3 m"
+  },
+  "output": "metres"
+ },
+ {
+  "id": "s02",
+  "input": {
+   "text": "750 m"
+  },
+  "output": "metres"
+ },
+ {
+  "id": "s03",
+  "input": {
+   "text": "2.5 km"
+  },
+  "output": "metres"
+ },
+ {
+  "id": "s04",
+  "input": {
+   "text": "10 cm"
+  },
+  "output": "metres"
+ },
+ {
+  "id": "s05",
+  "input": {
+   "text": "12 ft"
+  },
+  "output": "metres"
+ },
+ {
+  "id": "s06",
+  "input": {
+   "text": "3 in"
+  },
+  "output": "metres"
+ },
+ {
+  "id": "s07",
+  "input": {
+   "text": "1 mi"
+  },
+  "output": "metres"
+ },
+ {
+  "id": "s08",
+  "input": {
+   "text": "200 yd"
+  },
+  "output": "metres"
+ },
+ {
+  "id": "s09",
+  "input": {
+   "text": "5 km"
+  },
+  "output": "metres"
+ },
+ {
+  "id": "s10",
+  "input": {
+   "text": "1500 m"
+  },
+  "output": "metres"
+ },
+ {
+  "id": "s11",
+  "input": {
+   "text": "8 cm"
+  },
+  "output": "metres"
+ },
+ {
+  "id": "s12",
+  "input": {
+   "text": "0.3 km"
+  },
+  "output": "metres"
+ }
+]

@@ -10,6 +10,8 @@ public benchmark cases (26.7%).
 | `target-src/` | `target/`, as a new git repository | the library, its tests, and the benchmark adapter and metrics under `bench/` (which agents may not change) |
 | `work-seed/bench/cases/` | `work/bench/cases/` | 15 public cases |
 | `work-seed/inbox/` | `work/inbox/` | the human's first brief for the orchestrator |
+| `work-seed/research/QUESTIONS.md` | `work/research/QUESTIONS.md` | six starter research questions for the researcher |
+| `work-seed/research/lab/SAMPLES.json` | `work/research/lab/SAMPLES.json` | 12 sample inputs the lab compares main and a lab copy on |
 | `holdout-seed/cases/` | the private home's `holdout/cases/` | 8 held-out cases no agent can read |
 
 ```bash

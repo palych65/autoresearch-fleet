@@ -36,7 +36,17 @@
       "WebSearch",
       "WebFetch",
       "Write(./work/research/**)",
-      "Edit(./work/research/**)"
+      "Edit(./work/research/**)",
+      "Bash(arfleet research card-check:*)",
+      "Bash(arfleet research card-check)",
+      "Bash(arfleet research case-lead:*)",
+      "Bash(arfleet research case-lead)",
+      "Bash(arfleet research questions:*)",
+      "Bash(arfleet research questions)",
+      "Bash(arfleet lab hyp-add:*)",
+      "Bash(arfleet lab hyp-add)",
+      "Bash(arfleet lab hyp-list:*)",
+      "Bash(arfleet lab hyp-list)"
     ],
     "deny": [
       "Read({{PRIVATE_HOME}}/**)",
@@ -177,7 +187,15 @@
       "Bash(systemctl:*)",
       "Bash(crontab:*)",
       "Bash(ssh:*)",
-      "Bash(claude:*)"
+      "Bash(claude:*)",
+      "Write(./work/research/lab/**)",
+      "Edit(./work/research/lab/**)",
+      "Write(./work/research/HYPOTHESES.json)",
+      "Edit(./work/research/HYPOTHESES.json)",
+      "Write(./work/research/HYPOTHESES.md)",
+      "Edit(./work/research/HYPOTHESES.md)",
+      "Write(./work/research/QUESTIONS.md)",
+      "Edit(./work/research/QUESTIONS.md)"
     ]
   }
 }

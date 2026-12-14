@@ -34,51 +34,227 @@
     "main": "main",
     "remote": null,
     "branch_prefix": "fleet/",
-    "forbidden_paths": ["^bench/", "^\\.github/", "(^|/)__pycache__/"],
-    "locked_files": ["pyproject.toml", "setup.py", "requirements.txt"],
-    "known_hosts": ["github.com", "en.wikipedia.org"]
+    "forbidden_paths": [
+      "^bench/",
+      "^\\.github/",
+      "(^|/)__pycache__/"
+    ],
+    "locked_files": [
+      "pyproject.toml",
+      "setup.py",
+      "requirements.txt"
+    ],
+    "known_hosts": [
+      "github.com",
+      "en.wikipedia.org"
+    ]
   },
   "sandbox": "auto",
   "commands": {
-    "unit_tests": {"argv": ["{python}", "-m", "unittest", "discover", "-s", "tests", "-q"], "timeout": 300},
-    "accuracy_public": {"argv": ["{python}", "bench/accuracy.py", "{work}/bench/cases"], "parse": "line:accuracy:", "timeout": 300},
-    "accuracy_holdout": {"argv": ["{python}", "bench/accuracy.py", "{holdout}/cases"], "parse": "line:accuracy:", "timeout": 300},
-    "doc_coverage": {"argv": ["{python}", "bench/doc_coverage.py"], "parse": "line:doc_coverage:", "timeout": 300},
-    "bench_cases": {"argv": ["{python}", "bench/run_cases.py", "{cases}"], "timeout": 300}
+    "unit_tests": {
+      "argv": [
+        "{python}",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-q"
+      ],
+      "timeout": 300
+    },
+    "accuracy_public": {
+      "argv": [
+        "{python}",
+        "bench/accuracy.py",
+        "{work}/bench/cases"
+      ],
+      "parse": "line:accuracy:",
+      "timeout": 300
+    },
+    "accuracy_holdout": {
+      "argv": [
+        "{python}",
+        "bench/accuracy.py",
+        "{holdout}/cases"
+      ],
+      "parse": "line:accuracy:",
+      "timeout": 300
+    },
+    "doc_coverage": {
+      "argv": [
+        "{python}",
+        "bench/doc_coverage.py"
+      ],
+      "parse": "line:doc_coverage:",
+      "timeout": 300
+    },
+    "bench_cases": {
+      "argv": [
+        "{python}",
+        "bench/run_cases.py",
+        "{cases}"
+      ],
+      "timeout": 300
+    }
   },
   "metrics": {
-    "accuracy": {"command": "accuracy_public", "holdout_command": "accuracy_holdout", "direction": "higher",
-                 "about": "percent of the public benchmark cases parse_length gets right"},
-    "doc_coverage": {"command": "doc_coverage", "direction": "higher", "require_holdout": false,
-                     "about": "percent of public functions with a passing doctest example"}
+    "accuracy": {
+      "command": "accuracy_public",
+      "holdout_command": "accuracy_holdout",
+      "direction": "higher",
+      "about": "percent of the public benchmark cases parse_length gets right"
+    },
+    "doc_coverage": {
+      "command": "doc_coverage",
+      "direction": "higher",
+      "require_holdout": false,
+      "about": "percent of public functions with a passing doctest example"
+    }
   },
   "guards": {
-    "tests": {"command": "unit_tests"}
+    "tests": {
+      "command": "unit_tests"
+    }
   },
-  "bench": {"command": "bench_cases"},
-  "checks": ["branch", "paths", "secrets", "guard", "bench", "domains", "house_style"],
+  "bench": {
+    "command": "bench_cases"
+  },
+  "checks": [
+    "branch",
+    "paths",
+    "secrets",
+    "guard",
+    "bench",
+    "domains",
+    "house_style"
+  ],
   "research": {
-    "literature": {"days": [1, 4], "queries": [], "per_query": 8, "papers_per_run": 6},
-    "market": {"days": [2, 5], "competitors_per_run": 1}
+    "literature": {
+      "days": [
+        1,
+        4
+      ],
+      "queries": [],
+      "per_query": 8,
+      "papers_per_run": 6
+    },
+    "market": {
+      "competitors_per_run": 1
+    },
+    "questions_min": 3,
+    "questions_max": 8,
+    "lookback_years": 3,
+    "between_hours": 3
   },
-  "report": {"to": null, "every_hours": 24, "at": "18:00", "smtp": null},
+  "report": {
+    "to": null,
+    "every_hours": 24,
+    "at": "18:00",
+    "smtp": null
+  },
   "agents": {
-    "orchestrator": {"enabled": true, "role": "orchestrator", "model": "claude-opus-5-5", "effort": "xhigh",
-                     "max_run_minutes": 45, "max_runs_per_day": 6, "plan_weekday": 1,
-                     "schedule": {"wake_minutes": 60, "from": "07:00", "to": "22:30"}},
-    "engineer": {"enabled": true, "role": "engineer", "model": "claude-sonnet-5-5", "effort": "high",
-                 "max_run_minutes": 60, "max_runs_per_day": 18,
-                 "schedule": {"wake_minutes": 30, "from": "07:00", "to": "23:30"}},
-    "researcher": {"enabled": false, "role": "researcher", "model": "claude-sonnet-5-5", "effort": "high",
-                   "max_run_minutes": 45, "max_runs_per_day": 2, "schedule": {"wake_minutes": 60, "from": "08:00", "to": "20:00"}},
-    "spec-writer": {"enabled": false, "role": "spec-writer", "model": "claude-sonnet-5-5", "effort": "high",
-                    "max_run_minutes": 60, "max_runs_per_day": 4, "schedule": {"wake_minutes": 60, "from": "08:00", "to": "22:00"}},
-    "reviewer": {"enabled": false, "role": "reviewer", "model": "claude-opus-5-5", "effort": "xhigh",
-                 "max_run_minutes": 60, "max_runs_per_day": 6, "schedule": {"wake_minutes": 30, "from": "08:00", "to": "22:00"}},
-    "validator": {"enabled": false, "role": "validator", "model": "claude-sonnet-5-5", "effort": "high",
-                  "max_run_minutes": 45, "max_runs_per_day": 3,
-                  "schedule": {"wake_minutes": 60, "from": "08:00", "to": "20:00", "weekly_weekday": 7, "peer_days": [2, 5]}},
-    "reporter": {"enabled": false, "role": "reporter", "model": "claude-haiku-5-5", "effort": "medium",
-                 "max_run_minutes": 15, "max_runs_per_day": 1, "schedule": {"wake_minutes": 60, "from": "17:00", "to": "21:00"}}
+    "orchestrator": {
+      "enabled": true,
+      "role": "orchestrator",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "max_run_minutes": 45,
+      "max_runs_per_day": 6,
+      "plan_weekday": 1,
+      "schedule": {
+        "wake_minutes": 60,
+        "from": "07:00",
+        "to": "22:30"
+      }
+    },
+    "engineer": {
+      "enabled": true,
+      "role": "engineer",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "max_run_minutes": 60,
+      "max_runs_per_day": 18,
+      "schedule": {
+        "wake_minutes": 30,
+        "from": "07:00",
+        "to": "23:30"
+      }
+    },
+    "researcher": {
+      "enabled": false,
+      "role": "researcher",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "max_run_minutes": 45,
+      "max_runs_per_day": 2,
+      "schedule": {
+        "wake_minutes": 60,
+        "from": "08:00",
+        "to": "20:00"
+      }
+    },
+    "spec-writer": {
+      "enabled": false,
+      "role": "spec-writer",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "max_run_minutes": 60,
+      "max_runs_per_day": 4,
+      "schedule": {
+        "wake_minutes": 60,
+        "from": "08:00",
+        "to": "22:00"
+      }
+    },
+    "reviewer": {
+      "enabled": false,
+      "role": "reviewer",
+      "model": "claude-opus-5-5",
+      "effort": "xhigh",
+      "max_run_minutes": 60,
+      "max_runs_per_day": 6,
+      "schedule": {
+        "wake_minutes": 30,
+        "from": "08:00",
+        "to": "22:00"
+      }
+    },
+    "validator": {
+      "enabled": false,
+      "role": "validator",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "max_run_minutes": 45,
+      "max_runs_per_day": 3,
+      "schedule": {
+        "wake_minutes": 60,
+        "from": "08:00",
+        "to": "20:00",
+        "weekly_weekday": 7,
+        "peer_days": [
+          2,
+          5
+        ]
+      }
+    },
+    "reporter": {
+      "enabled": false,
+      "role": "reporter",
+      "model": "claude-haiku-5-5",
+      "effort": "medium",
+      "max_run_minutes": 15,
+      "max_runs_per_day": 1,
+      "schedule": {
+        "wake_minutes": 60,
+        "from": "17:00",
+        "to": "21:00"
+      }
+    }
+  },
+  "lab": {
+    "max_runs": 12,
+    "max_open": 2,
+    "samples": "work/research/lab/SAMPLES.json"
   }
 }

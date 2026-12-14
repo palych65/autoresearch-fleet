@@ -272,7 +272,19 @@ def cmd_research(a):
     elif c == "candidates":
         out(lit.pending(f)[a.start:a.start + a.max])
     elif c == "done":
+        if a.card:
+            from .lab import cmd_card_check
+            cmd_card_check(f, a.card)          # a card ends in something testable, or it isn't done
         out(lit.mark_done(f, a.id, a.card))
+    elif c == "card-check":
+        from .lab import cmd_card_check
+        out(cmd_card_check(f, a.file))
+    elif c == "case-lead":
+        from .lab import cmd_case_lead
+        out(cmd_case_lead(f, a.source_file, a.text, who(a)))
+    elif c == "questions":
+        from .lab import questions
+        out({"open": questions(f), "file": "work/research/QUESTIONS.md"})
     elif c == "scan":
         from .items import require_human
         require_human()
@@ -338,6 +350,28 @@ def cmd_repo(a):
         require_human()
         from . import runner
         out(runner.land(f))
+
+
+def cmd_lab(a):
+    from . import lab
+    f = fleet(a)
+    c = a.lcmd
+    if c == "hyp-add":
+        out(lab.cmd_hyp_add(f, a.claim, a.change, a.expect, a.evidence, who(a), a.kind))
+    elif c == "hyp-list":
+        out([h for h in lab.hyps(f) if not a.status or h["status"] == a.status])
+    elif c == "hyp-drop":
+        out(lab.cmd_hyp_drop(f, a.id, a.note, who(a)))
+    elif c == "new":
+        out(lab.cmd_new(f, a.id, a.slug, a.file, who(a)))
+    elif c == "run":
+        out(lab.cmd_run(f, a.lab, a.description, a.guard))
+    elif c == "status":
+        out(lab.cmd_status(f, a.lab))
+    elif c == "list":
+        out(lab.cmd_list(f))
+    elif c == "close":
+        out(lab.cmd_close(f, a.lab, a.verdict, who(a)))
 
 
 def cmd_report(a):
@@ -458,6 +492,10 @@ def build() -> argparse.ArgumentParser:
     p = r.add_parser("doi"); p.add_argument("doi")
     p = r.add_parser("candidates"); p.add_argument("--start", type=int, default=0); p.add_argument("--max", type=int, default=10)
     p = r.add_parser("done"); p.add_argument("id"); p.add_argument("--card")
+    r.add_parser("card-check").add_argument("file")
+    p = r.add_parser("case-lead"); p.add_argument("--from", dest="source_file", required=True)
+    p.add_argument("--text", required=True); p.add_argument("--by", required=True)
+    r.add_parser("questions")
     r.add_parser("scan")
     for p in r.choices.values():
         p.set_defaults(fn=cmd_research)
@@ -490,6 +528,25 @@ def build() -> argparse.ArgumentParser:
     rp.add_parser("land")
     for p in rp.choices.values():
         p.set_defaults(fn=cmd_repo)
+
+    lb = sp.add_parser("lab", help="hypotheses and the research lab").add_subparsers(dest="lcmd", required=True)
+    p = lb.add_parser("hyp-add"); p.add_argument("--claim", required=True); p.add_argument("--change", required=True)
+    p.add_argument("--expect", required=True); p.add_argument("--evidence", action="append", required=True)
+    p.add_argument("--kind", default="feature"); p.add_argument("--by", required=True)
+    lb.add_parser("hyp-list").add_argument("--status")
+    p = lb.add_parser("hyp-drop"); p.add_argument("id"); p.add_argument("--note", required=True)
+    p.add_argument("--by", required=True)
+    p = lb.add_parser("new"); p.add_argument("id"); p.add_argument("--slug", required=True)
+    p.add_argument("--file", action="append", required=True); p.add_argument("--by", required=True)
+    p = lb.add_parser("run"); p.add_argument("lab"); p.add_argument("--description", required=True)
+    p.add_argument("--guard", action="store_true")
+    lb.add_parser("status").add_argument("lab")
+    lb.add_parser("list")
+    p = lb.add_parser("close"); p.add_argument("lab"); p.add_argument("--verdict", required=True,
+                                                                     choices=["supported", "refuted", "inconclusive"])
+    p.add_argument("--by", required=True)
+    for p in lb.choices.values():
+        p.set_defaults(fn=cmd_lab)
 
     o = sp.add_parser("report", help="the reporter's data and send").add_subparsers(dest="ocmd", required=True)
     o.add_parser("data").add_argument("--since")

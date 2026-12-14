@@ -114,12 +114,12 @@
       "papers_per_run": 6
     },
     "market": {
-      "days": [
-        2,
-        5
-      ],
       "competitors_per_run": 1
-    }
+    },
+    "questions_min": 3,
+    "questions_max": 8,
+    "lookback_years": 3,
+    "between_hours": 3
   },
   "report": {
     "to": "you@example.com",
@@ -229,5 +229,10 @@
         "to": "21:00"
       }
     }
+  },
+  "lab": {
+    "max_runs": 12,
+    "max_open": 2,
+    "samples": null
   }
 }

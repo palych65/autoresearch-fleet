@@ -26,8 +26,16 @@ BUILT_STAGES = ("READY", "APPROVED", "PR_OPEN", "MERGED", "DONE")
 def data(f: Fleet, since: str | None = None) -> dict:
     from . import items as I, ledger, research, runner
     since = since or "0000"
+    from . import lab
     researched = [{"insight": r["id"], "mode": r["mode"], "problem": r["problem"], "confidence": r["confidence"]}
                   for r in research.load_insights(f) if r.get("at", "") > since and r["classification"] != "duplicate"]
+    for h in lab.hyps(f):
+        if h.get("at", "") > since:
+            researched.append({"hypothesis": h["id"], "claim": h["claim"], "status": h["status"]})
+    for L in lab.cmd_list(f):
+        c = L.get("closed") or {}
+        if c.get("at", "") > since:
+            researched.append({"lab": L["lab"], "claim": L["claim"], "verdict": c.get("verdict"), "runs": L["runs"]})
     cards = []
     for p in sorted((f.work / "research").rglob("*.md")) if (f.work / "research").exists() else []:
         if p.stat().st_mtime > (parse_iso(since).timestamp() if parse_iso(since) else 0) and p.name not in ("QUEUE.md",):
